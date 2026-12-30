@@ -82,6 +82,7 @@ Important:
 
 - Keep `tesla_private.pem` private.
 - Only publish `com.tesla.3p.public-key.pem`.
+- Back up `tesla_private.pem` somewhere safe (for example, a password manager). It is the only key that can sign vehicle commands, and if it is lost you have to generate a new pair, republish the public key, re-run Tesla Setup Register Partner, and re-pair every car.
 
 ## 3. Publish the callback page
 
@@ -183,6 +184,8 @@ Be ready to enter:
 
 This opens the Tesla authorization page so you can approve access for your app.
 
+On Tesla's permissions page, make sure every permission is checked (Vehicle Information, Vehicle Location, Vehicle Commands, and Vehicle Charging Management). Unchecked permissions are not granted, and commands will later fail with `Unauthorized missing scopes`. To add a permission you skipped, run the authorization again with `&prompt_missing_scopes=true` added to the authorize URL.
+
 ### Tesla Setup Get Tokens
 
 After Tesla redirects to your callback page:
@@ -198,6 +201,18 @@ This shortcut extracts the authorization code and exchanges it for tokens.
 Run this after tokens are available.
 
 This registers your app in your Tesla region using the Fleet API.
+
+Re-run this shortcut any time you change the public key in `.well-known/appspecific/com.tesla.3p.public-key.pem`, so Tesla picks up the new key.
+
+### Pair the virtual key with each car (needed for commands)
+
+Most Tesla vehicles reject commands that aren't signed by a key the car trusts. Reading status works without this step, but locking, climate, charging, and other commands do not.
+
+On your phone, with the Tesla app installed and while near the car, open:
+
+- `https://tesla.com/_ak/<your domain>` (for example, `https://tesla.com/_ak/tesla.example.com`)
+
+Approve the key with your key card. Repeat for each car on the account, and again if you ever replace the key pair.
 
 ## 7. Use the shortcuts
 
